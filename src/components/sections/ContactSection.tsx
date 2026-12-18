@@ -11,6 +11,7 @@ import TextScramble from "@/components/common/TextScramble";
 
 export default function ContactSection() {
   const [formState, setFormState] = useState<"idle" | "submitting" | "success">("idle");
+  const [submitError, setSubmitError] = useState("");
   const [logs, setLogs] = useState<string[]>([]);
 
   // Form Data State
@@ -32,47 +33,34 @@ export default function ContactSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError("");
     setFormState("submitting");
-    addLog("Initializing secure uplink...");
+    addLog("Sending your request...");
 
     try {
-      addLog("Encrypting payload...");
-      await new Promise(r => setTimeout(r, 800));
-
       const response = await fetch('/api/send-mail', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-
-          if (response.ok) {
-            addLog("Transmission complete.");
-            setFormState("success");
-          } else {
-            let errorMessage = "Transmission failed.";
-            try {
-              const errorData = await response.json();
-              errorMessage = errorData.message || errorData.details || errorMessage;
-            } catch (e) {
-              const text = await response.text().catch(() => "");
-              if (text) errorMessage = text.slice(0, 100);
-            }
-            throw new Error(errorMessage);
-          }
-
-        } catch (error: any) {
-          console.error(error);
-          const errorMessage = error.message || "Unknown error occurred.";
-          addLog(`Error: ${errorMessage}`);
-          alert(`Failed to send message: ${errorMessage}`);
-          setFormState("idle");
-        }
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.message || "Could not send your request. Please try again.");
+      }
+      addLog("Request accepted.");
+      setFormState("success");
+    } catch (error) {
+      const message = error instanceof Error && error.message !== "Failed to fetch"
+        ? error.message
+        : "Could not send your request. Please try again.";
+      setSubmitError(message);
+      addLog("Request could not be sent.");
+      setFormState("idle");
+    }
   };
 
   return (
-    <section id="contact" className="min-h-screen py-16 sm:py-32 px-4 sm:px-6 relative overflow-hidden flex items-center snap-start">
+    <section id="contact" className="scroll-mt-24 min-h-screen py-16 sm:py-32 px-4 sm:px-6 relative overflow-hidden flex items-center snap-start">
       <div className="max-w-[1600px] mx-auto w-full">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -139,7 +127,7 @@ export default function ContactSection() {
             >
               <div className="flex items-center gap-3">
                 <ShieldCheck className="w-4 h-4 text-[#39FF14]" />
-                <span className="mono text-[10px] text-white/40 mb-0 tracking-widest uppercase">Encryption_Active</span>
+                <span className="mono text-[10px] text-white/40 mb-0 tracking-widest uppercase">Contact_Channel</span>
               </div>
 
               <div className="bg-[#050505] rounded-[14px] p-4 border border-white/5 min-h-[100px] flex flex-col gap-1">
@@ -163,7 +151,7 @@ export default function ContactSection() {
               <div className="flex gap-6">
                 <div className="flex items-center gap-3 group">
                   <div className="w-2 h-2 rounded-full bg-[#00F2FF] animate-pulse shadow-[0_0_10px_#00F2FF]" />
-                  <span className="text-xs mono text-white/60 group-hover:text-[#00F2FF] transition-colors">REMOTE_SYNC</span>
+                  <span className="text-xs mono text-white/60 group-hover:text-[#00F2FF] transition-colors">PROJECT_ENQUIRIES</span>
                 </div>
                 <div className="flex items-center gap-3 group">
                   <Globe className="w-3 h-3 text-[#00F2FF]" />
@@ -193,9 +181,9 @@ export default function ContactSection() {
                   <div className="w-24 h-24 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 flex items-center justify-center mb-10">
                     <ShieldCheck className="w-12 h-12 text-[#39FF14]" />
                   </div>
-                  <h3 className="text-3xl font-bold mb-4 tracking-tight text-white">Transmission Sent</h3>
+                  <h3 role="status" className="text-3xl font-bold mb-4 tracking-tight text-white">Request sent</h3>
                   <p className="text-white/60 mb-12 text-lg max-w-sm">
-                    We've sent the details to our secure server. Check your email for confirmation.
+                    Your request was sent to NoctraTech. The team can reply using the email address you entered.
                   </p>
                     <Button
                       onClick={() => { setFormState("idle"); setLogs([]); setFormData({ name: "", email: "", businessName: "", projectDescription: "" }); }}
@@ -210,17 +198,19 @@ export default function ContactSection() {
                   onSubmit={handleSubmit}
                   className="space-y-8 relative z-10 p-8 sm:p-12 rounded-[30px] bg-white/[0.03] border border-white/10 shadow-2xl backdrop-blur-sm"
                 >
-                  <div className="absolute top-6 right-6 mono text-[9px] text-white/20 tracking-[0.3em] font-bold">SECURE_LINK_v5.0</div>
+                  {submitError && <p role="alert" className="text-sm text-red-200">{submitError}</p>}
+                  <div className="absolute top-6 right-6 mono text-[9px] text-white/20 tracking-[0.3em] font-bold">CONTACT_FORM</div>
 
                     <div className="space-y-3 group">
                       <div className="flex items-center justify-between px-1">
-                        <label className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
+                        <label htmlFor="contact-name" className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
                           <Zap className="w-3 h-3" />
                           NAME
                         </label>
                       </div>
                       <Input
                         required
+                        id="contact-name"
                         name="name"
                         value={formData.name}
                         onChange={handleInputChange}
@@ -232,7 +222,7 @@ export default function ContactSection() {
 
                     <div className="space-y-3 group">
                       <div className="flex items-center justify-between px-1">
-                        <label className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
+                        <label htmlFor="contact-email" className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
                           <Mail className="w-3 h-3" />
                           EMAIL
                         </label>
@@ -240,6 +230,7 @@ export default function ContactSection() {
                       <Input
                         required
                         type="email"
+                        id="contact-email"
                         name="email"
                         value={formData.email}
                         onChange={handleInputChange}
@@ -251,14 +242,15 @@ export default function ContactSection() {
 
                   <div className="space-y-3 group">
                     <div className="flex items-center justify-between px-1">
-                      <label className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
+                      <label htmlFor="contact-businessName" className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
                         <ShieldCheck className="w-3 h-3" />
                         BUSINESS NAME
                       </label>
                     </div>
                     <Input
                       required
-                      name="businessName"
+                      id="contact-businessName"
+                        name="businessName"
                       value={formData.businessName}
                       onChange={handleInputChange}
                       disabled={formState === "submitting"}
@@ -269,14 +261,15 @@ export default function ContactSection() {
 
                   <div className="space-y-3 group">
                     <div className="flex items-center justify-between px-1">
-                      <label className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
+                      <label htmlFor="contact-projectDescription" className="text-xs sm:text-[11px] mono text-[#00F2FF]/70 uppercase tracking-[0.2em] group-focus-within:text-[#00F2FF] transition-colors flex items-center gap-2 font-bold">
                         <MessageCircle className="w-3 h-3" />
                         WHAT DO YOU WANT TO BUILD?
                       </label>
                     </div>
                     <Textarea
                       required
-                      name="projectDescription"
+                      id="contact-projectDescription"
+                        name="projectDescription"
                       value={formData.projectDescription}
                       onChange={handleInputChange}
                       disabled={formState === "submitting"}
