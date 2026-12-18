@@ -14,6 +14,8 @@ NoctraTech is a company website that presents its services, showcases selected w
 
 ## Run locally
 
+Use Node.js 20.x (the version specified in `package.json`) and npm.
+
 ```bash
 git clone https://github.com/singhanurag0317-bit/noctratech-web.git
 cd noctratech-web
