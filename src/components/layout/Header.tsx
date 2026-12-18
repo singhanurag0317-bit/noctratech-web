@@ -90,6 +90,7 @@ export default function Header() {
             className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 active:scale-95 transition-transform"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
           >
             <AnimatePresence mode="wait" initial={false}>
               {mobileMenuOpen ? (
@@ -209,7 +210,7 @@ export default function Header() {
               >
                 {/* CTA */}
                 <Link
-                  href="/contact"
+                  href="/#contact"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-3 w-full py-4 rounded-2xl bg-gradient-to-r from-[#00F2FF] to-[#8B5CF6] text-black font-bold text-sm mono uppercase tracking-wider active:scale-[0.98] transition-transform"
                 >
